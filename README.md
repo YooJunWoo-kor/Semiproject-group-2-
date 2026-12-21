@@ -40,6 +40,19 @@
 - 결재자를 여러 명 고르면, **첫 번째 결재자부터 순서대로** 승인합니다.
 - 흐름: `임시저장 → 상신 → 결재자 1 승인 → 결재자 2 승인 → 최종 승인` (중간에 한 명이라도 반려하면 반려)
 
+### 요청 흐름 (화면 → API → 테이블)
+프로젝트가 끝난 뒤 담당 API를 다시 따라가 보며 정리한 흐름입니다. (`backend/routes/drafts.js` → `backend/models/Draft_function.js`)
+
+| 동작 | API | 하는 일 |
+|---|---|---|
+| 임시저장 | `POST /api/drafts` | `my_draft`에 상태 `DRAFT`로 저장 |
+| 임시저장 문서 수정·삭제 | `PATCH`·`DELETE /api/drafts/{id}` | 작성자 본인의 `DRAFT` 문서만 수정·삭제 |
+| 상신 | `POST /api/drafts/submit`<br>`POST /api/drafts/{id}/submit` | 기안서와 결재자 목록을 트랜잭션으로 함께 저장 (첫 결재자 `PENDING`, 나머지 `WAITING`) |
+| 내가 쓴 문서 | `GET /api/drafts` | 작성자 기준으로 조회 |
+| 받은 결재 | `GET /api/drafts/received/list` | 내 단계가 `PENDING`인 문서만 조회 |
+| 승인·반려 | `POST /api/drafts/{id}/decision` | 내 차례(`PENDING`)인지 확인 → 내 단계 변경 → 다음 결재자를 `PENDING`으로 변경 |
+| 승인 완료 문서 | `GET /api/drafts/approved/list` | 내가 승인한 문서 조회 |
+
 ### 테이블을 이렇게 나눈 이유
 | 테이블 | 저장하는 것 | 나눈 이유 |
 |---|---|---|
