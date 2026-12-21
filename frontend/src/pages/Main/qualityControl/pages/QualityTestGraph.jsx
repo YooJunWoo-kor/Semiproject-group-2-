@@ -299,7 +299,7 @@ function QualityTestGraph() {
             </header>
 
             <div className="horizontal-box">
-                <StatisticsCard title={"전체"} count={notTestedCount} stiyle={0} />
+                <StatisticsCard title={"전체"} count={products.length} stiyle={0} />
                 <StatisticsCard title={"통과"} count={passCount} stiyle={0} />
                 <StatisticsCard title={"불합격"} count={failCount} stiyle={0} />
                 <StatisticsCard title={"통과율"} count={passRate} stiyle={4} />

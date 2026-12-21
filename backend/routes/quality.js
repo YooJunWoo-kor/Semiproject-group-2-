@@ -22,7 +22,12 @@ const sql = `
         p.stock,
         p.image_url,
         p.variant_text,
-        COALESCE(i.quality_status, '미실시') AS quality_status,
+        -- 통과/불합격이 아닌 값(NULL, 빈 문자열, 오타 등)은 모두 '미실시'로 통일
+                -- → 전체 = 통과 + 불합격 + 미실시 가 항상 맞도록
+                CASE
+                    WHEN TRIM(i.quality_status) IN ('통과', '불합격') THEN TRIM(i.quality_status)
+                    ELSE '미실시'
+                END AS quality_status,
         DATE_FORMAT(i.created_at, '%Y-%m-%d / %H:%i:%s') AS created_at,
         i.inspector,
         i.memo
@@ -229,6 +234,11 @@ router.post('/inspections', (req, res) => {
         return res.status(400).json({ message: "필수 정보가 없습니다." });
     }
 
+    // 검사 결과는 정해진 3가지 값만 저장 (다른 값이 들어가면 집계 숫자가 어긋남)
+    if (!['통과', '불합격', '미실시'].includes(qualityStatus)) {
+        return res.status(400).json({ message: "검사 결과 값이 올바르지 않습니다." });
+    }
+
     // 1. 품질검사 정보 저장
     const sql = `
         INSERT INTO quality_inspections
@@ -338,7 +348,12 @@ router.patch("/products/:id/next-inspection", (req, res) => {
                 p.image_url,
                 p.variant_text,
                 DATE_FORMAT(p.next_inspection_date, '%Y-%m-%d') AS next_inspection_date,
-                COALESCE(i.quality_status, '미실시') AS quality_status,
+                -- 통과/불합격이 아닌 값(NULL, 빈 문자열, 오타 등)은 모두 '미실시'로 통일
+                -- → 전체 = 통과 + 불합격 + 미실시 가 항상 맞도록
+                CASE
+                    WHEN TRIM(i.quality_status) IN ('통과', '불합격') THEN TRIM(i.quality_status)
+                    ELSE '미실시'
+                END AS quality_status,
                 DATE_FORMAT(i.created_at, '%Y-%m-%d / %H:%i:%s') AS created_at,
                 i.inspector,
                 i.memo
