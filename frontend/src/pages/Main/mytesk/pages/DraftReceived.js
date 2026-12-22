@@ -23,7 +23,7 @@ function DraftReceived({ drafts, onDraftChanged, appDrafts }) {
 
     return (
         <div className="draft-box draft-list-view" data-page="draft-received">
-            <h2>결제 할 문서</h2>
+            <h2>결재할 문서</h2>
 
             <div className="horizontal-box" style={{ gap: "12px", marginBottom: "12px" }}>
                 <button

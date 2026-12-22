@@ -450,6 +450,12 @@ form.draft-box > button[type='button']:hover {
   overflow-wrap: anywhere;
 }
 
+/* 목록이 .horizontal-box(white-space: nowrap) 안에 있어 글자가 줄바꿈되지 않고
+   옆 칸과 겹치던 문제 → 표 칸 안에서는 줄바꿈되도록 되돌림 */
+.draft-list-view .table-shell td {
+  white-space: normal;
+}
+
 .draft-list-view .table-shell th {
   font-size: 12px;
 }
